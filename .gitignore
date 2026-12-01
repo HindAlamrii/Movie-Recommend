@@ -1,6 +1,18 @@
-__pycache__/
-*.pyc
-data/raw/
-data/*.csv
+# Downloaded data and generated outputs
+data/
+outputs/
 models/
+*.csv
+*.dat
+*.zip
+*.joblib
+*.pkl
+
+# Local environments and notebooks
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.py[cod]
 .ipynb_checkpoints/

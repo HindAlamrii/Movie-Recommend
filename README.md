@@ -1,75 +1,42 @@
-# 🎬 Hybrid Movie Recommender System
+# Hybrid Movie Recommender System
 
-## 🚀 Project Overview
-This project builds a complete movie recommendation system using the MovieLens 1M dataset.
+A reproducible movie-ranking project built around the public [MovieLens 1M benchmark](https://grouplens.org/datasets/movielens/1m/). The maintained workflow blends collaborative filtering with movie-genre similarity and a popularity fallback. It is designed for top-N recommendation, not rating prediction.
 
-The goal is to generate accurate and personalized movie recommendations by combining multiple machine learning and deep learning approaches.
+## What it does
 
----
+- Downloads the ratings and movie catalog files from GroupLens when they are not present locally. User demographic records are not loaded.
+- Holds out each eligible user's latest timestamped rating, then fits all recommendation components on the remaining interactions.
+- Trains implicit-feedback ALS using high ratings as positive preference, low ratings as negative preference, and neutral ratings as unobserved.
+- Builds genre profiles from training ratings and combines ALS, content, and popularity rankings with reciprocal-rank fusion.
+- Compares popularity, ALS, and hybrid rankings with Precision@K, Recall@K, NDCG@K, and catalog coverage on held-out positive ratings.
 
-## 🧠 Problem
-Recommendation systems face several challenges:
-- Sparse user-item interaction data  
-- Cold-start problem  
-- Non-linear user preferences  
-- Limited performance when using a single model  
+The test set is never used to fit ALS, genre profiles, or popularity scores. Evaluation treats held-out ratings of 4 stars or higher as relevant. This is a top-N ranking evaluation; the project does not claim RMSE or rating-prediction accuracy.
 
----
+## Quick start
 
-## ⚙️ Solution
-A hybrid recommendation pipeline was developed to improve performance:
+Use Python 3.10 or later. In a terminal from the repository root:
 
-- Data preprocessing and interaction matrix creation  
-- Collaborative Filtering using ALS  
-- Neural Collaborative Filtering (NCF) using PyTorch  
-- User clustering using K-Means  
-- Content-based filtering using TF-IDF  
-- Hybrid model combining multiple approaches  
+```bash
+pip install -r requirements.txt
+jupyter notebook notebooks/MovieRecommender.ipynb
+```
 
----
+The notebook downloads the public MovieLens 1M archive into `data/ml-1m/` when needed. The dataset is excluded from Git by `.gitignore`. You can also download it from the official [GroupLens MovieLens 1M page](https://grouplens.org/datasets/movielens/1m/).
 
-## 📊 Results
-- Users: 6,040  
-- Movies: 3,706  
-- Interaction Matrix: (6040 × 3706)  
+For Google Colab, open the notebook with the badge below. The repository code is cloned automatically and the notebook fetches the dataset into the temporary Colab runtime.
 
-- ALS RMSE: 3.71  
-- NCF RMSE: 3.66  
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HindAlamrii/Hybrid-Movie-Recommender-System/blob/main/notebooks/MovieRecommender.ipynb)
 
----
+## Project structure
 
-## 📈 Key Insights
-- Deep learning (NCF) captured complex user preferences better than ALS  
-- Sparse data significantly affects recommendation quality  
-- Hybrid models improve ranking performance over single models  
-- Clustering helps generalize recommendations across similar users  
+- `notebooks/MovieRecommender.ipynb` - end-to-end data review, chronological holdout, model fitting, evaluation, and example recommendations.
+- `src/data.py` - MovieLens data download and loading.
+- `src/recommender.py` - leave-one-out split and hybrid ranking model.
+- `src/evaluation.py` - ranking metric calculations.
+- `report/MovieRecommendationSystem.pdf` - project method, evaluation protocol, and limitations.
 
----
+## Reproducibility and interpretation
 
-## 🧪 Tech Stack
-- Python  
-- Pandas, NumPy  
-- Scikit-learn  
-- PyTorch  
-- Implicit (ALS)  
-- Matplotlib, Seaborn  
+The notebook uses a fixed seed for the ALS model and for selecting up to 1,000 evaluation users. It reports the evaluation sample size alongside ranking metrics. Run the notebook to generate current measurements; no unverified model scores are hard-coded in this repository.
 
----
-
-## 📁 Project Structure
-
-- notebooks/ → end-to-end pipeline and analysis  
-- src/ → modular code for preprocessing and models  
-- data/ → MovieLens dataset (excluded from repo)  
-- outputs/ → evaluation results and visualizations  
-- requirements.txt → required libraries
-
----
-
-## ⚠️ Important Note
-The NCF model is implemented as a baseline and can be further improved with proper training and tuning.
-
----
-
-## 👩‍💻 Author
-HindAlamrii
+ALS is an implicit-feedback ranking component here. The hybrid score is a weighted reciprocal-rank fusion of ALS, content, and popularity lists. The model is not a causal or user-study evaluation, and offline ranking metrics do not guarantee that users will prefer the recommendations.
